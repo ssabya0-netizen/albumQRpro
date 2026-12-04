@@ -31,6 +31,7 @@
       color: var(--text);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       padding-bottom: 84px;
     }
@@ -335,6 +336,8 @@
       right: 10px;
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
     .badge {
       background: rgba(11,11,15,0.78);
@@ -499,6 +502,25 @@
       border-color: var(--gold);
     }
 
+    .music-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .music-file-name {
+      font-size: 12px;
+      color: var(--gold-light);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
     .upload-dropzone {
       border: 1.5px dashed var(--gold-dark);
       background: rgba(212,175,55,0.04);
@@ -652,18 +674,30 @@
       margin-bottom: 10px;
     }
 
-    /* ================= 3D FLIPBOOK VIEWER ================= */
+    /* ================= 3D FLIPBOOK VIEWER (FULL-VIEWPORT) ================= */
     .viewer-overlay {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
       z-index: 100;
       background: #08080b;
       display: none;
       flex-direction: column;
       user-select: none;
       -webkit-user-select: none;
+      overflow: hidden;
     }
-    .viewer-overlay.open { display: flex; }
+    .viewer-overlay.open,
+    .viewer-overlay:fullscreen,
+    .viewer-overlay:-webkit-full-screen {
+      display: flex;
+      width: 100vw;
+      height: 100dvh;
+      inset: 0;
+    }
 
     .viewer-top {
       padding: 10px 12px;
@@ -730,6 +764,25 @@
       padding: 12px;
       touch-action: pan-y;
     }
+
+    .tap-hint-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 28, 0.88);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      z-index: 22;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .tap-hint-banner.hidden { opacity: 0; }
 
     /* 3D Book Container */
     .book-viewport {
@@ -1203,6 +1256,16 @@
         </div>
 
         <div class="field">
+          <label>Background Music (MP3 / M4A - Optional)</label>
+          <input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg" style="display:none" onchange="handleMusicSelected(event)" />
+          <div class="music-picker">
+            <span id="selectedMusicName" class="music-file-name">Default Ambient Piano (or pick custom song)</span>
+            <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:11.5px;" onclick="document.getElementById('musicFileInput').click()">Choose Song</button>
+            <button type="button" id="btnClearMusic" class="btn-danger" style="display:none;padding:5px 8px;" onclick="clearSelectedMusic()">✕</button>
+          </div>
+        </div>
+
+        <div class="field">
           <label>Select Wedding Sheets / Photos *</label>
           <input id="fileInput" type="file" accept="image/*" multiple style="display:none" onchange="handleFilesSelected(event)" />
           <div class="upload-dropzone" onclick="document.getElementById('fileInput').click()">
@@ -1286,6 +1349,8 @@
     </div>
 
     <div class="viewer-stage" id="viewerStage">
+      <div id="tapHintBanner" class="tap-hint-banner">Tap screen for Full Screen & Music</div>
+
       <div id="bookViewport" class="book-viewport">
         <div class="book-frame" id="bookFrame">
           <div class="book-half left"><div id="leftPageImg" class="page-img"></div></div>
@@ -1323,6 +1388,8 @@
       </div>
       <a id="viewerWhatsappBtn" class="whatsapp-btn" href="#" target="_blank" rel="noopener">WhatsApp</a>
     </div>
+
+    <audio id="customMusicPlayer" loop preload="auto" playsinline></audio>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1340,6 +1407,7 @@
   let photographers = [];
   let lastSyncError = '';
   let selectedFiles = [];
+  let selectedMusicFile = null;
   let currentQRTheme = 'royal';
 
   // Viewer state
@@ -1351,11 +1419,13 @@
   let isAnimating = false;
   let pendingPinAlbum = null;
   let isClientDirectMode = false;
+  let firstTapExperienceDone = false;
 
   // Audio state
   let audioCtx = null;
   let musicPlaying = false;
   let musicTimer = null;
+  let usingCustomAudio = false;
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -1496,7 +1566,6 @@
       userSub.textContent = currentUser.studio_name;
       inpStudio.value = currentUser.studio_name;
       modalHint.textContent = `Uses 1 Credit per album • Balance: ${currentUser.credits} Credits`;
-      // Ensure studio isn't stuck on admin tab
       switchTab('albums', document.querySelector('.nav-btn[data-tab="albums"]'));
     }
   }
@@ -1559,7 +1628,6 @@
         albums = albRes.data || [];
         photographers = phoRes.data || [];
       } else {
-        // Refresh studio credits & status from cloud
         const [meRes, albRes] = await Promise.all([
           sb.from('photographers').select('*').eq('id', currentUser.id).single(),
           sb.from('albums').select('*').eq('photographer_id', currentUser.id).order('created_at', { ascending: false })
@@ -1622,6 +1690,7 @@
             ${cover ? `<img src="${cover}" alt="Cover" loading="lazy" />` : ''}
             <div class="album-badges">
               <span class="badge">${pages.length} Sheets</span>
+              ${a.music_url ? `<span class="badge">♪ Music</span>` : ''}
               ${a.pin ? `<span class="badge">PIN Locked</span>` : ''}
             </div>
             <div class="album-cover-overlay">
@@ -1666,6 +1735,21 @@
     document.getElementById('uploadProgressPct').textContent = '0%';
     btn.disabled = false;
     btn.textContent = 'Upload & Create';
+  }
+
+  function handleMusicSelected(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    selectedMusicFile = file;
+    document.getElementById('selectedMusicName').textContent = `♪ ${file.name}`;
+    document.getElementById('btnClearMusic').style.display = 'inline-block';
+    e.target.value = '';
+  }
+
+  function clearSelectedMusic() {
+    selectedMusicFile = null;
+    document.getElementById('selectedMusicName').textContent = 'Default Ambient Piano (or pick custom song)';
+    document.getElementById('btnClearMusic').style.display = 'none';
   }
 
   function handleFilesSelected(e) {
@@ -1762,7 +1846,6 @@
     progBox.classList.add('show');
 
     try {
-      // Verify live credits for photographer before uploading
       let freshCredits = 0;
       if (currentUser.role === 'studio') {
         const { data: me, error: meErr } = await sb.from('photographers').select('credits, status').eq('id', currentUser.id).single();
@@ -1795,6 +1878,27 @@
         progFill.style.width = pct + '%';
       }
 
+      // Optional custom background song upload
+      let musicUrl = null;
+      if (selectedMusicFile) {
+        progLbl.textContent = 'Uploading background music...';
+        const rawExt = (selectedMusicFile.name.split('.').pop() || 'mp3').toLowerCase();
+        const safeExt = ['mp3', 'm4a', 'aac', 'ogg'].includes(rawExt) ? rawExt : 'mp3';
+        const musicPath = `${albumId}/bgm.${safeExt}`;
+
+        const { error: musErr } = await sb.storage
+          .from(STORAGE_BUCKET)
+          .upload(musicPath, selectedMusicFile, {
+            contentType: selectedMusicFile.type || 'audio/mpeg',
+            upsert: true
+          });
+
+        if (musErr) throw new Error(`Music Upload Failed: ${musErr.message}`);
+
+        const { data: musPub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(musicPath);
+        musicUrl = musPub.publicUrl;
+      }
+
       progLbl.textContent = 'Saving Cloud Album...';
       const newRecord = {
         id: albumId,
@@ -1803,13 +1907,13 @@
         whatsapp: whatsapp,
         pin: pin,
         pages: uploadedUrls,
+        music_url: musicUrl,
         photographer_id: currentUser.role === 'studio' ? currentUser.id : 'admin'
       };
 
       const { error: dbErr } = await sb.from('albums').insert([newRecord]);
       if (dbErr) throw new Error(`Database Save Failed: ${dbErr.message}`);
 
-      // Deduct 1 credit for studio user
       if (currentUser.role === 'studio') {
         await sb.from('photographers').update({ credits: Math.max(0, freshCredits - 1) }).eq('id', currentUser.id);
       }
@@ -1817,6 +1921,7 @@
       showToast(currentUser.role === 'studio' ? 'Album Created! (1 Credit Used)' : 'Cloud 3D Album Created!');
       document.getElementById('inpCouple').value = '';
       document.getElementById('inpPin').value = '';
+      clearSelectedMusic();
       clearSelectedFiles();
       closeCreateModal();
       await loadCloudData();
@@ -1840,7 +1945,23 @@
     }
   }
 
-  // ================= 3D FLIPBOOK & SLIDE VIEWER =================
+  // ================= FULL-SCREEN & 3D VIEWER =================
+  function requestViewerFullScreen() {
+    const el = document.getElementById('viewerOverlay');
+    if (!el) return;
+    const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      reqFs.call(el).catch(() => {});
+    }
+  }
+
+  function exitViewerFullScreen() {
+    const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) {
+      exitFs.call(document).catch(() => {});
+    }
+  }
+
   function openAlbumById(id) {
     const alb = albums.find(a => a.id === id);
     if (!alb) return;
@@ -1868,7 +1989,8 @@
     if (pendingPinAlbum && val === pendingPinAlbum.pin.trim()) {
       const target = pendingPinAlbum;
       closePinGate();
-      launchViewer(target);
+      requestViewerFullScreen();
+      launchViewer(target, true);
     } else {
       showToast('Incorrect PIN');
     }
@@ -1934,7 +2056,7 @@
     }
   }
 
-  async function launchViewer(alb) {
+  async function launchViewer(alb, tryAutoMedia = false) {
     activeAlbum = alb;
     const urls = Array.isArray(alb.pages) ? alb.pages : [];
     if (!urls.length) return showToast('This album has no pages');
@@ -1956,6 +2078,31 @@
       waBtn.style.display = 'none';
     }
 
+    // Prepare custom studio music if available
+    const audioEl = document.getElementById('customMusicPlayer');
+    stopMusic();
+    if (alb.music_url) {
+      usingCustomAudio = true;
+      audioEl.src = alb.music_url;
+      audioEl.load();
+    } else {
+      usingCustomAudio = false;
+      audioEl.removeAttribute('src');
+    }
+
+    firstTapExperienceDone = false;
+    const hint = document.getElementById('tapHintBanner');
+    hint.classList.remove('hidden');
+
+    if (tryAutoMedia) {
+      requestViewerFullScreen();
+      await startMusic();
+      if (musicPlaying) {
+        firstTapExperienceDone = true;
+        hint.classList.add('hidden');
+      }
+    }
+
     zoomLevel = 1;
     updateZoomUI();
     currentSpread = 0;
@@ -1967,6 +2114,7 @@
   function closeViewer() {
     if (isClientDirectMode) return;
     stopMusic();
+    exitViewerFullScreen();
     document.body.classList.remove('viewer-open');
     document.getElementById('viewerOverlay').classList.remove('open');
   }
@@ -2112,11 +2260,24 @@
   }
 
   let touchStartX = 0;
-  document.getElementById('viewerStage').addEventListener('touchstart', e => {
+  const viewerStageEl = document.getElementById('viewerStage');
+
+  viewerStageEl.addEventListener('pointerdown', async () => {
+    if (!firstTapExperienceDone) {
+      firstTapExperienceDone = true;
+      document.getElementById('tapHintBanner').classList.add('hidden');
+      requestViewerFullScreen();
+      if (!musicPlaying) {
+        await startMusic();
+      }
+    }
+  }, { passive: true });
+
+  viewerStageEl.addEventListener('touchstart', e => {
     if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
   }, { passive: true });
 
-  document.getElementById('viewerStage').addEventListener('touchend', e => {
+  viewerStageEl.addEventListener('touchend', e => {
     if (!touchStartX) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     touchStartX = 0;
@@ -2156,17 +2317,37 @@
     } catch (_) {}
   }
 
+  function setMusicBtnActive(active) {
+    const btn = document.getElementById('btnMusic');
+    btn.style.borderColor = active ? '#d4af37' : '';
+    btn.style.color = active ? '#f3d778' : '';
+  }
+
   function toggleMusic() {
     if (musicPlaying) stopMusic();
     else startMusic();
   }
 
-  function startMusic() {
+  async function startMusic() {
+    const audioEl = document.getElementById('customMusicPlayer');
+
+    if (usingCustomAudio && audioEl && audioEl.src) {
+      try {
+        await audioEl.play();
+        musicPlaying = true;
+        setMusicBtnActive(true);
+        return;
+      } catch (_) {
+        musicPlaying = false;
+        setMusicBtnActive(false);
+        return;
+      }
+    }
+
     ensureAudio();
     if (!audioCtx) return;
     musicPlaying = true;
-    document.getElementById('btnMusic').style.borderColor = '#d4af37';
-    document.getElementById('btnMusic').style.color = '#f3d778';
+    setMusicBtnActive(true);
 
     const chords = [
       [261.63, 329.63, 392.00, 493.88],
@@ -2196,14 +2377,18 @@
       step++;
     };
     playChord();
+    clearInterval(musicTimer);
     musicTimer = setInterval(playChord, 2800);
   }
 
   function stopMusic() {
     musicPlaying = false;
     clearInterval(musicTimer);
-    document.getElementById('btnMusic').style.borderColor = '';
-    document.getElementById('btnMusic').style.color = '';
+    const audioEl = document.getElementById('customMusicPlayer');
+    if (audioEl) {
+      audioEl.pause();
+    }
+    setMusicBtnActive(false);
   }
 
   // ================= QR STUDIO =================
