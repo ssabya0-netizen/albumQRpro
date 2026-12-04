@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <style>
     :root {
       --bg: #0b0b0f;
@@ -1995,8 +1995,26 @@
     document.getElementById('qrCardStudio').textContent = alb.studio_name || 'MY STUDIO';
     document.getElementById('qrShareUrl').value = url;
 
-    if (window.QRCode) {
-      QRCode.toCanvas(canvas, url, { width: 180, margin: 1, color: { dark: '#111111', light: '#ffffff' } });
+    if (window.QRious) {
+      new QRious({
+        element: canvas,
+        value: url,
+        size: 180,
+        level: 'M',
+        background: '#ffffff',
+        foreground: '#111111'
+      });
+    } else {
+      // Fallback to QR API if CDN is blocked
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(url)}`;
     }
   }
 
@@ -2080,14 +2098,19 @@
 
   async function downloadQRSVG() {
     const url = document.getElementById('qrShareUrl').value;
-    if (!url || !window.QRCode) return;
-    const svgStr = await QRCode.toString(url, { type: 'svg', margin: 1 });
-    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-    const a = document.createElement('a');
-    a.download = 'album_qr.svg';
-    a.href = URL.createObjectURL(blob);
-    a.click();
-    showToast('QR SVG Downloaded');
+    if (!url) return;
+    try {
+      const res = await fetch(`https://api.qrserver.com/v1/create-qr-code/?format=svg&size=400x400&margin=4&data=${encodeURIComponent(url)}`);
+      const svgStr = await res.text();
+      const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.download = 'album_qr.svg';
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      showToast('QR SVG Downloaded');
+    } catch (e) {
+      showToast('SVG download failed, use PNG instead');
+    }
   }
 
   // ================= SUPER ADMIN =================
