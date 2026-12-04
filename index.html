@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AlbumQR Pro — 3D Wedding Album</title>
+  <title>AlbumQR Pro — 3D Wedding Album SaaS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,12 +35,61 @@
       padding-bottom: 84px;
     }
 
-    body.viewer-open {
+    body.viewer-open, body.login-open {
       overflow: hidden;
       padding-bottom: 0;
     }
 
     .serif { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* ================= LOGIN SCREEN ================= */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: radial-gradient(circle at top, #1b1710 0%, #0b0b0f 65%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .login-overlay.open { display: flex; }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 18px 0;
+    }
+    .login-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .login-tab.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #111;
+    }
 
     /* Header */
     .app-header {
@@ -50,23 +99,23 @@
       background: rgba(11, 11, 15, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.05));
       border: 1px solid var(--border);
@@ -78,7 +127,7 @@
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       line-height: 1.1;
       white-space: nowrap;
@@ -88,17 +137,33 @@
 
     .brand-sub {
       font-size: 9px;
-      letter-spacing: 1.5px;
-      color: var(--muted);
+      letter-spacing: 1.2px;
+      color: var(--gold-light);
       text-transform: uppercase;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .credit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
     }
 
     .status-pill {
@@ -107,7 +172,7 @@
       gap: 5px;
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.1);
       background: rgba(255,255,255,0.05);
@@ -131,10 +196,10 @@
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
       color: #111;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -149,10 +214,10 @@
       background: var(--surface-2);
       color: var(--text);
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 13px;
+      padding: 8px 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -196,18 +261,19 @@
       margin-bottom: 16px;
     }
     .section-head h1 {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
       margin-bottom: 4px;
     }
     .section-head p {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .toolbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 18px;
       flex-wrap: wrap;
@@ -287,13 +353,6 @@
       flex-direction: column;
       gap: 10px;
     }
-    .album-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
     .album-actions {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -320,13 +379,13 @@
       background: rgba(14, 14, 20, 0.96);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       gap: 6px;
     }
 
     .nav-btn {
+      flex: 1;
       background: transparent;
       border: none;
       color: var(--muted);
@@ -701,16 +760,9 @@
       overflow: hidden;
       background: #111;
     }
-    .book-half.left {
-      left: 0;
-      border-radius: 8px 0 0 8px;
-    }
-    .book-half.right {
-      right: 0;
-      border-radius: 0 8px 8px 0;
-    }
+    .book-half.left { left: 0; border-radius: 8px 0 0 8px; }
+    .book-half.right { right: 0; border-radius: 0 8px 8px 0; }
 
-    /* Clean zero-text page image */
     .page-img {
       width: 100%;
       height: 100%;
@@ -718,7 +770,6 @@
       background-color: #111;
     }
 
-    /* Center stitched spine shadow */
     .book-spine {
       position: absolute;
       top: 0;
@@ -731,7 +782,6 @@
       z-index: 15;
     }
 
-    /* Turning 3D Leaf */
     .flip-leaf {
       position: absolute;
       top: 0;
@@ -756,10 +806,7 @@
       background: #111;
     }
     .leaf-front { border-radius: 0 8px 8px 0; }
-    .leaf-back {
-      transform: rotateY(180deg);
-      border-radius: 8px 0 0 8px;
-    }
+    .leaf-back { transform: rotateY(180deg); border-radius: 8px 0 0 8px; }
     .leaf-sheen {
       position: absolute;
       inset: 0;
@@ -916,11 +963,56 @@
 </head>
 <body>
 
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+      <div style="text-align:center;">
+        <div class="brand-icon" style="margin:0 auto 10px;width:48px;height:48px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3"></path>
+          </svg>
+        </div>
+        <h1 class="serif" style="font-size:24px;">AlbumQR Pro</h1>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">3D Digital Wedding Album Platform</p>
+      </div>
+
+      <div class="login-tabs">
+        <button id="tabBtnStudio" class="login-tab active" onclick="setLoginMode('studio')">Studio Login</button>
+        <button id="tabBtnAdmin" class="login-tab" onclick="setLoginMode('admin')">Super Admin</button>
+      </div>
+
+      <!-- Photographer Form -->
+      <div id="studioLoginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label>Studio Phone or Email</label>
+          <input id="loginStudioId" placeholder="e.g. 9876543210 or studio@email.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="loginStudioPass" type="password" placeholder="Enter password" />
+        </div>
+        <button id="btnStudioLogin" class="btn-gold" style="width:100%;padding:12px;margin-top:4px;" onclick="handleStudioLogin()">Sign In to Studio</button>
+      </div>
+
+      <!-- Super Admin Form -->
+      <div id="adminLoginForm" style="display:none;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label>Super Admin Password</label>
+          <input id="loginAdminPass" type="password" placeholder="Enter master password" />
+        </div>
+        <button class="btn-gold" style="width:100%;padding:12px;margin-top:4px;" onclick="handleAdminLogin()">Unlock Super Admin</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Header -->
   <header class="app-header" id="appHeader">
     <div class="brand">
       <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="7" height="7" rx="1"></rect>
           <rect x="14" y="3" width="7" height="7" rx="1"></rect>
           <rect x="3" y="14" width="7" height="7" rx="1"></rect>
@@ -929,16 +1021,17 @@
       </div>
       <div style="min-width:0">
         <div class="brand-title serif">AlbumQR Pro</div>
-        <div class="brand-sub">Live Cloud Edition</div>
+        <div id="headerUserSub" class="brand-sub">Live Cloud</div>
       </div>
     </div>
 
     <div class="header-actions">
+      <span id="creditBadge" class="credit-pill" style="display:none;">⚡ 0 Cr</span>
       <button id="statusPill" class="status-pill status-connecting" onclick="showSyncDetails()">
         <span class="dot"></span>
-        <span id="statusText">Connecting...</span>
+        <span id="statusText">Live</span>
       </button>
-      <button class="btn-gold" onclick="openCreateModal()">+ New Album</button>
+      <button class="btn-gold" onclick="openCreateModal()">+ New</button>
     </div>
   </header>
 
@@ -950,17 +1043,20 @@
     <section id="tab-albums" class="tab-panel active">
       <div class="section-head">
         <h1 class="serif">Cloud Wedding Albums</h1>
-        <p>Uploaded to Supabase Cloud • Instant scannable 3D QR Flipbooks</p>
+        <p id="albumsSubtitle">Uploaded to Supabase Cloud • Instant scannable 3D QR Flipbooks</p>
       </div>
 
       <div class="toolbar">
-        <button class="btn-ghost" onclick="loadCloudData()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path>
-          </svg>
-          Sync
-        </button>
-        <span class="pill-count" id="albumCountPill">0 Albums</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn-ghost" onclick="loadCloudData()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path>
+            </svg>
+            Sync
+          </button>
+          <span class="pill-count" id="albumCountPill">0 Albums</span>
+        </div>
+        <button class="btn-ghost" style="border-color:rgba(239,68,68,0.35);color:#fca5a5;" onclick="logoutUser()">Logout</button>
       </div>
 
       <div id="albumGrid" class="album-grid"></div>
@@ -1022,24 +1118,28 @@
     <section id="tab-admin" class="tab-panel">
       <div class="section-head">
         <h1 class="serif">Super Admin Reseller Panel</h1>
-        <p>Manage photographer studios, album credits & subscriptions in Supabase</p>
+        <p>Create photographer accounts, set passwords, add credits & manage access</p>
       </div>
 
       <div class="card-box" style="margin-bottom:18px;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
           <div class="field">
             <label>Studio Name *</label>
-            <input id="adminStudioName" placeholder="e.g. Royal Frames Studio" />
+            <input id="adminStudioName" placeholder="e.g. Royal Frames" />
           </div>
           <div class="field">
-            <label>Email / Phone</label>
-            <input id="adminStudioEmail" placeholder="studio@email.com" />
+            <label>Login ID (Phone/Email) *</label>
+            <input id="adminStudioEmail" placeholder="9876543210" />
+          </div>
+          <div class="field">
+            <label>Login Password *</label>
+            <input id="adminStudioPass" placeholder="e.g. 1234" value="1234" />
           </div>
           <div class="field">
             <label>Starting Credits</label>
-            <input id="adminStudioCredits" type="number" value="10" min="0" />
+            <input id="adminStudioCredits" type="number" value="5" min="0" />
           </div>
-          <button class="btn-gold" style="height:42px;" onclick="addPhotographer()">+ Add Studio</button>
+          <button class="btn-gold" style="height:42px;" onclick="addPhotographer()">+ Create Studio</button>
         </div>
       </div>
 
@@ -1063,7 +1163,7 @@
       </svg>
       QR Studio
     </button>
-    <button class="nav-btn" data-tab="admin" onclick="switchTab('admin', this)">
+    <button id="navAdminBtn" class="nav-btn" data-tab="admin" onclick="switchTab('admin', this)">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
       </svg>
@@ -1077,7 +1177,7 @@
       <div class="modal-header">
         <div>
           <h2 class="serif" style="font-size:20px;">Create Cloud 3D Album</h2>
-          <p style="font-size:11.5px;color:var(--muted);">Photos are compressed & uploaded to Supabase Cloud</p>
+          <p id="modalCreditHint" style="font-size:11.5px;color:var(--muted);">Photos are compressed & uploaded to Supabase Cloud</p>
         </div>
         <button class="close-btn" onclick="closeCreateModal()">×</button>
       </div>
@@ -1186,7 +1286,6 @@
     </div>
 
     <div class="viewer-stage" id="viewerStage">
-      <!-- 3D Flip Book -->
       <div id="bookViewport" class="book-viewport">
         <div class="book-frame" id="bookFrame">
           <div class="book-half left"><div id="leftPageImg" class="page-img"></div></div>
@@ -1206,7 +1305,6 @@
         </div>
       </div>
 
-      <!-- 3D Slide Coverflow -->
       <div id="slideViewport" class="slide-viewport"></div>
 
       <div class="viewer-controls">
@@ -1230,12 +1328,14 @@
   <div id="toast" class="toast"></div>
 
 <script>
-  // ================= SUPABASE CONFIG =================
+  // ================= CONFIG =================
   const SUPABASE_URL = 'https://kudzosldqqsftnjhgvan.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_BcyHf7VlvDdb1yKiVtPlew_SNiFvlTM';
   const STORAGE_BUCKET = 'albums';
+  const SUPER_ADMIN_PASSWORD = 'sabya1234'; // Change this anytime
 
   let sb = null;
+  let currentUser = null; // { role: 'admin' } OR { role: 'studio', id, studio_name, email, credits, status }
   let albums = [];
   let photographers = [];
   let lastSyncError = '';
@@ -1244,7 +1344,7 @@
 
   // Viewer state
   let activeAlbum = null;
-  let spreads = []; // Array of { left: {url, mode}, right: {url, mode} }
+  let spreads = [];
   let currentSpread = 0;
   let viewMode = 'flip';
   let zoomLevel = 1;
@@ -1282,10 +1382,122 @@
   }
 
   function showSyncDetails() {
-    if (lastSyncError) {
-      showToast(lastSyncError);
-    } else {
-      showToast('Connected to Supabase Cloud');
+    if (lastSyncError) showToast(lastSyncError);
+    else showToast('Connected to Supabase Cloud');
+  }
+
+  // ================= LOGIN & AUTH =================
+  function setLoginMode(mode) {
+    document.getElementById('tabBtnStudio').classList.toggle('active', mode === 'studio');
+    document.getElementById('tabBtnAdmin').classList.toggle('active', mode === 'admin');
+    document.getElementById('studioLoginForm').style.display = mode === 'studio' ? 'flex' : 'none';
+    document.getElementById('adminLoginForm').style.display = mode === 'admin' ? 'flex' : 'none';
+  }
+
+  function openLoginScreen() {
+    document.body.classList.add('login-open');
+    document.getElementById('loginOverlay').classList.add('open');
+  }
+
+  function closeLoginScreen() {
+    document.body.classList.remove('login-open');
+    document.getElementById('loginOverlay').classList.remove('open');
+  }
+
+  async function handleAdminLogin() {
+    const pass = document.getElementById('loginAdminPass').value.trim();
+    if (pass !== SUPER_ADMIN_PASSWORD) {
+      return showToast('Incorrect Super Admin Password');
+    }
+    currentUser = { role: 'admin', studio_name: 'Super Admin' };
+    localStorage.setItem('albumqr_session', JSON.stringify(currentUser));
+    document.getElementById('loginAdminPass').value = '';
+    closeLoginScreen();
+    applyRoleUI();
+    await loadCloudData();
+    showToast('Welcome Super Admin!');
+  }
+
+  async function handleStudioLogin() {
+    const loginId = document.getElementById('loginStudioId').value.trim();
+    const pass = document.getElementById('loginStudioPass').value.trim();
+    if (!loginId || !pass) return showToast('Enter Studio ID & Password');
+    if (!sb) return showToast('Connecting to cloud...');
+
+    const btn = document.getElementById('btnStudioLogin');
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+    try {
+      const { data, error } = await sb
+        .from('photographers')
+        .select('*')
+        .ilike('email', loginId)
+        .limit(1);
+
+      if (error) throw error;
+      if (!data || !data.length) {
+        throw new Error('Studio account not found. Contact Admin.');
+      }
+      const studio = data[0];
+      const expectedPass = (studio.password || '1234').trim();
+      if (pass !== expectedPass) {
+        throw new Error('Incorrect password');
+      }
+      if (studio.status !== 'active') {
+        throw new Error('Account suspended. Contact Admin.');
+      }
+
+      currentUser = {
+        role: 'studio',
+        id: studio.id,
+        studio_name: studio.studio_name,
+        email: studio.email,
+        credits: studio.credits || 0,
+        status: studio.status
+      };
+      localStorage.setItem('albumqr_session', JSON.stringify(currentUser));
+      document.getElementById('loginStudioPass').value = '';
+      closeLoginScreen();
+      applyRoleUI();
+      await loadCloudData();
+      showToast(`Welcome, ${studio.studio_name}!`);
+    } catch (err) {
+      showToast(err.message || 'Login failed');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Studio';
+    }
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('albumqr_session');
+    currentUser = null;
+    albums = [];
+    renderAlbums();
+    openLoginScreen();
+  }
+
+  function applyRoleUI() {
+    const navAdmin = document.getElementById('navAdminBtn');
+    const creditBadge = document.getElementById('creditBadge');
+    const userSub = document.getElementById('headerUserSub');
+    const modalHint = document.getElementById('modalCreditHint');
+    const inpStudio = document.getElementById('inpStudio');
+
+    if (currentUser?.role === 'admin') {
+      navAdmin.style.display = 'flex';
+      creditBadge.style.display = 'none';
+      userSub.textContent = 'SUPER ADMIN';
+      modalHint.textContent = 'Super Admin Mode • Unlimited Cloud Albums';
+    } else if (currentUser?.role === 'studio') {
+      navAdmin.style.display = 'none';
+      creditBadge.style.display = 'inline-flex';
+      creditBadge.textContent = `⚡ ${currentUser.credits} Cr`;
+      userSub.textContent = currentUser.studio_name;
+      inpStudio.value = currentUser.studio_name;
+      modalHint.textContent = `Uses 1 Credit per album • Balance: ${currentUser.credits} Credits`;
+      // Ensure studio isn't stuck on admin tab
+      switchTab('albums', document.querySelector('.nav-btn[data-tab="albums"]'));
     }
   }
 
@@ -1293,14 +1505,13 @@
   async function initApp() {
     try {
       if (!window.supabase || !window.supabase.createClient) {
-        throw new Error('Supabase library failed to load. Check internet connection.');
+        throw new Error('Supabase library failed to load.');
       }
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      // Check if opened via direct QR link (?album=ID)
+      // Direct Client QR Link (?album=ID) -> Bypass Login!
       const params = new URLSearchParams(window.location.search);
       const directAlbumId = params.get('album');
-
       if (directAlbumId) {
         isClientDirectMode = true;
         document.getElementById('appHeader').style.display = 'none';
@@ -1318,38 +1529,68 @@
         return;
       }
 
-      await loadCloudData();
+      // Check saved session
+      const saved = localStorage.getItem('albumqr_session');
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          applyRoleUI();
+          await loadCloudData();
+          return;
+        } catch (_) {}
+      }
+      openLoginScreen();
     } catch (err) {
       setStatus('error', 'Sync Error', err.message || String(err));
     }
   }
 
   async function loadCloudData() {
-    if (!sb) return;
+    if (!sb || !currentUser) return;
     setStatus('connecting', 'Syncing...');
     try {
-      const [albRes, phoRes] = await Promise.all([
-        sb.from('albums').select('*').order('created_at', { ascending: false }),
-        sb.from('photographers').select('*').order('created_at', { ascending: false })
-      ]);
+      if (currentUser.role === 'admin') {
+        const [albRes, phoRes] = await Promise.all([
+          sb.from('albums').select('*').order('created_at', { ascending: false }),
+          sb.from('photographers').select('*').order('created_at', { ascending: false })
+        ]);
+        if (albRes.error) throw albRes.error;
+        if (phoRes.error) throw phoRes.error;
+        albums = albRes.data || [];
+        photographers = phoRes.data || [];
+      } else {
+        // Refresh studio credits & status from cloud
+        const [meRes, albRes] = await Promise.all([
+          sb.from('photographers').select('*').eq('id', currentUser.id).single(),
+          sb.from('albums').select('*').eq('photographer_id', currentUser.id).order('created_at', { ascending: false })
+        ]);
+        if (meRes.error) throw meRes.error;
+        if (meRes.data.status !== 'active') {
+          showToast('Your account has been suspended by Admin.');
+          logoutUser();
+          return;
+        }
+        currentUser.credits = meRes.data.credits || 0;
+        currentUser.studio_name = meRes.data.studio_name;
+        localStorage.setItem('albumqr_session', JSON.stringify(currentUser));
+        applyRoleUI();
 
-      if (albRes.error) throw albRes.error;
-      if (phoRes.error) throw phoRes.error;
+        if (albRes.error) throw albRes.error;
+        albums = albRes.data || [];
+      }
 
-      albums = albRes.data || [];
-      photographers = phoRes.data || [];
-
-      setStatus('live', 'Cloud Live');
+      setStatus('live', 'Live');
       renderAlbums();
       populateQRSelect();
-      renderAdminList();
+      if (currentUser.role === 'admin') renderAdminList();
     } catch (err) {
-      setStatus('error', 'Sync Error', err.message || 'Could not connect to Supabase');
+      setStatus('error', 'Error', err.message || 'Could not connect to Supabase');
     }
   }
 
   // ================= TABS =================
   function switchTab(tabId, btnEl) {
+    if (tabId === 'admin' && currentUser?.role !== 'admin') return;
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.getElementById('tab-' + tabId).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1406,6 +1647,9 @@
 
   // ================= CREATE & UPLOAD ALBUM =================
   function openCreateModal() {
+    if (currentUser?.role === 'studio' && (currentUser.credits || 0) <= 0) {
+      return showToast('0 Credits left! Contact Super Admin to recharge.');
+    }
     document.getElementById('createModal').classList.add('open');
   }
 
@@ -1427,9 +1671,7 @@
   function handleFilesSelected(e) {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    files.forEach(f => {
-      selectedFiles.push({ file: f, previewUrl: URL.createObjectURL(f) });
-    });
+    files.forEach(f => selectedFiles.push({ file: f, previewUrl: URL.createObjectURL(f) }));
     e.target.value = '';
     renderSelectedPreviews();
   }
@@ -1516,13 +1758,24 @@
     const progFill = document.getElementById('uploadProgressFill');
 
     btn.disabled = true;
-    btn.textContent = 'Uploading...';
+    btn.textContent = 'Checking...';
     progBox.classList.add('show');
 
-    const albumId = 'alb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-    const uploadedUrls = [];
-
     try {
+      // Verify live credits for photographer before uploading
+      let freshCredits = 0;
+      if (currentUser.role === 'studio') {
+        const { data: me, error: meErr } = await sb.from('photographers').select('credits, status').eq('id', currentUser.id).single();
+        if (meErr) throw meErr;
+        if (me.status !== 'active') throw new Error('Account suspended by Admin');
+        if ((me.credits || 0) <= 0) throw new Error('0 Credits left! Contact Admin to recharge.');
+        freshCredits = me.credits;
+      }
+
+      btn.textContent = 'Uploading...';
+      const albumId = 'alb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      const uploadedUrls = [];
+
       for (let i = 0; i < selectedFiles.length; i++) {
         progLbl.textContent = `Uploading ${i + 1}/${selectedFiles.length}...`;
         const blob = await compressImage(selectedFiles[i].file, 1600, 0.82);
@@ -1549,13 +1802,19 @@
         studio_name: studio,
         whatsapp: whatsapp,
         pin: pin,
-        pages: uploadedUrls
+        pages: uploadedUrls,
+        photographer_id: currentUser.role === 'studio' ? currentUser.id : 'admin'
       };
 
       const { error: dbErr } = await sb.from('albums').insert([newRecord]);
       if (dbErr) throw new Error(`Database Save Failed: ${dbErr.message}`);
 
-      showToast('Cloud 3D Album Created!');
+      // Deduct 1 credit for studio user
+      if (currentUser.role === 'studio') {
+        await sb.from('photographers').update({ credits: Math.max(0, freshCredits - 1) }).eq('id', currentUser.id);
+      }
+
+      showToast(currentUser.role === 'studio' ? 'Album Created! (1 Credit Used)' : 'Cloud 3D Album Created!');
       document.getElementById('inpCouple').value = '';
       document.getElementById('inpPin').value = '';
       clearSelectedFiles();
@@ -1616,8 +1875,6 @@
   }
 
   async function buildSpreads(urls) {
-    // Detect aspect ratio of each image: wide panoramic sheets split seamlessly 50/50 left & right;
-    // portrait/square photos pair left & right cleanly.
     const metaList = await Promise.all(urls.map(url => new Promise(res => {
       const img = new Image();
       img.onload = () => res({ url, isWide: img.naturalWidth > img.naturalHeight * 1.25 });
@@ -1854,7 +2111,6 @@
     }, 560);
   }
 
-  // Touch swipe on viewer stage
   let touchStartX = 0;
   document.getElementById('viewerStage').addEventListener('touchstart', e => {
     if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
@@ -1870,7 +2126,7 @@
     }
   }, { passive: true });
 
-  // ================= AUDIO (PAPER FLIP + SOFT PIANO) =================
+  // ================= AUDIO =================
   function ensureAudio() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1977,8 +2233,7 @@
     currentQRTheme = theme;
     document.querySelectorAll('.theme-pill').forEach(p => p.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    const card = document.getElementById('qrCardPreview');
-    card.className = 'qr-card-preview qr-theme-' + theme;
+    document.getElementById('qrCardPreview').className = 'qr-card-preview qr-theme-' + theme;
   }
 
   function renderQRStudio() {
@@ -2005,7 +2260,6 @@
         foreground: '#111111'
       });
     } else {
-      // Fallback to QR API if CDN is blocked
       const ctx = canvas.getContext('2d');
       const img = new Image();
       img.crossOrigin = 'anonymous';
@@ -2070,7 +2324,6 @@
     ctx.font = 'bold 58px Georgia, serif';
     ctx.fillText(alb.couple_name, 450, 240);
 
-    // White QR box
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(230, 330, 440, 440);
     ctx.drawImage(qrCanvas, 260, 360, 380, 380);
@@ -2124,10 +2377,14 @@
       <div class="admin-row">
         <div>
           <div style="font-weight:700;font-size:15px;">${escapeHtml(p.studio_name)}</div>
-          <div style="font-size:12px;color:var(--muted);">${escapeHtml(p.email || 'No email')} • <strong style="color:var(--gold-light);">${p.credits} Credits</strong> • <span style="color:${p.status==='active'?'#4ade80':'#f87171'};">${p.status.toUpperCase()}</span></div>
+          <div style="font-size:12px;color:var(--muted);">
+            ID: <strong>${escapeHtml(p.email || '-')}</strong> • Pass: <strong>${escapeHtml(p.password || '1234')}</strong><br/>
+            <strong style="color:var(--gold-light);">${p.credits} Credits</strong> •
+            <span style="color:${p.status==='active'?'#4ade80':'#f87171'};">${p.status.toUpperCase()}</span>
+          </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-gold" style="padding:6px 10px;font-size:12px;" onclick="addCredits('${p.id}', ${p.credits})">+5 Credits</button>
+          <button class="btn-gold" style="padding:6px 10px;font-size:12px;" onclick="addCredits('${p.id}', ${p.credits})">+5 Cr</button>
           <button class="btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="toggleStudioStatus('${p.id}', '${p.status}')">${p.status==='active'?'Suspend':'Activate'}</button>
           <button class="btn-danger" onclick="deletePhotographer('${p.id}')">✕</button>
         </div>
@@ -2138,14 +2395,15 @@
   async function addPhotographer() {
     const studio_name = document.getElementById('adminStudioName').value.trim();
     const email = document.getElementById('adminStudioEmail').value.trim();
+    const password = document.getElementById('adminStudioPass').value.trim() || '1234';
     const credits = parseInt(document.getElementById('adminStudioCredits').value || '5', 10);
-    if (!studio_name) return showToast('Enter Studio Name');
+    if (!studio_name || !email) return showToast('Enter Studio Name & Login ID');
     try {
-      const { error } = await sb.from('photographers').insert([{ studio_name, email, credits, status: 'active' }]);
+      const { error } = await sb.from('photographers').insert([{ studio_name, email, password, credits, status: 'active' }]);
       if (error) throw error;
       document.getElementById('adminStudioName').value = '';
       document.getElementById('adminStudioEmail').value = '';
-      showToast('Studio added');
+      showToast('Studio account created!');
       await loadCloudData();
     } catch (err) {
       showToast('Error: ' + err.message);
